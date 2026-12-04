@@ -33,3 +33,13 @@ output "cluster_primary_security_group_id" {
 output "node_security_group_id" {
   value = module.eks.node_security_group_id
 }
+
+output "ebs_csi_role_arn" {
+  description = "IAM role assumed by the EBS CSI controller through IRSA"
+  value       = module.ebs_csi_irsa.iam_role_arn
+}
+
+output "efs_csi_role_arn" {
+  description = "IAM role assumed by the EFS CSI driver through IRSA"
+  value       = module.efs_csi_irsa.iam_role_arn
+}
