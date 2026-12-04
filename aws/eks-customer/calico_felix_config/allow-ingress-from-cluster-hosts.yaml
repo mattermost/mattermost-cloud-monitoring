@@ -1,0 +1,24 @@
+# The ingress-nginx controllers and Prometheus run with hostNetwork: true, so
+# NetworkPolicy namespace selectors (name=nginx, name=prometheus) do not match
+# their traffic. Cross-node it arrives from the source node's VXLAN tunnel IP.
+# Auto host endpoints (see calico.tf) carry every node IP and tunnel IP in
+# expectedIPs, so this policy lets cluster hosts reach the pods that the
+# provisioner's NetworkPolicies isolate for ingress.
+#
+# order 2000 is evaluated after Kubernetes NetworkPolicies (order 1000). The
+# selector must only match pods that are already ingress-isolated by a
+# NetworkPolicy, otherwise those pods become default-deny.
+apiVersion: crd.projectcalico.org/v1
+kind: GlobalNetworkPolicy
+metadata:
+  name: allow-ingress-from-cluster-hosts
+spec:
+  order: 2000
+  selector: app == 'mattermost' || app.kubernetes.io/component == 'maintenance' || projectcalico.org/namespace == 'bifrost'
+  types:
+    - Ingress
+  ingress:
+    - action: Allow
+      protocol: TCP
+      source:
+        selector: projectcalico.org/created-by == 'calico-kube-controllers'

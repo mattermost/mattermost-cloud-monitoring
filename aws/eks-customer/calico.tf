@@ -27,6 +27,7 @@ resource "null_resource" "calico_operator_configuration" {
 resource "null_resource" "calico_felix_configuration" {
   provisioner "local-exec" {
     command = <<EOF
+      KUBECONFIG=${path.root}/kubeconfig-${module.eks.cluster_name} kubectl patch kubecontrollersconfiguration default --type=merge -p '{"spec":{"controllers":{"node":{"hostEndpoint":{"autoCreate":"Enabled"}}}}}' && \
       KUBECONFIG=${path.root}/kubeconfig-${module.eks.cluster_name} kubectl apply -f ${path.module}/calico_felix_config
     EOF
   }
