@@ -36,8 +36,8 @@ module "efs_csi_irsa" {
     AmazonEFSCSIDriverPolicy = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AmazonEFSCSIDriverPolicy"
   }
 
-  # The EFS addon annotates both the controller and the node service account
-  # with the addon role, so both must be able to assume it.
+  # The AWS EFS addon guide trusts kube-system:efs-csi-* because the node
+  # daemonset can also run with the addon role; list both accounts explicitly.
   oidc_providers = {
     one = {
       provider_arn = module.eks.oidc_provider_arn
