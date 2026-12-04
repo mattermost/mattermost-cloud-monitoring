@@ -14,5 +14,8 @@ kind: FelixConfiguration
 metadata:
   name: default
 spec:
-  interfacePrefix: eni
+  # Pods use the Calico CNI (aws-node is removed in calico.tf), so workload
+  # interfaces are named cali*. The "eni" prefix only applies to Calico
+  # policy-only mode on top of the AWS VPC CNI.
+  interfacePrefix: cali
   prometheusMetricsEnabled: true
